@@ -18,23 +18,28 @@ public class Comp_TeleOp extends LinearOpMode {
     CRServo Bob;
     CRServo Tim;
 
+    CRServo Flower;
+
     @Override
     public void runOpMode() {
 
-        frontLeft = hardwareMap.get(DcMotor.class, "FL");
-        frontRight = hardwareMap.get(DcMotor.class, "FR");
-        backLeft = hardwareMap.get(DcMotor.class, "BL");
-        backRight = hardwareMap.get(DcMotor.class, "BR");
-        Intake = hardwareMap.get(DcMotor.class, "Int");
-        Outtake = hardwareMap.get(DcMotor.class, "Out");
-        Transfer = hardwareMap.get(CRServo.class, "Trn");
-        Bob = hardwareMap.get(CRServo.class, "B");
-        Tim = hardwareMap.get(CRServo.class, "T");
+        frontLeft = hardwareMap.get(DcMotor.class, "a");
+        backLeft = hardwareMap.get(DcMotor.class, "b");
+        frontRight = hardwareMap.get(DcMotor.class, "c");
+        backRight = hardwareMap.get(DcMotor.class, "d");
+
+        Intake = hardwareMap.get(DcMotor.class, "int");
+        Outtake = hardwareMap.get(DcMotor.class, "out");
+
+        Transfer = hardwareMap.get(CRServo.class, "CR");
+        Bob = hardwareMap.get(CRServo.class, "S1");
+        Tim = hardwareMap.get(CRServo.class, "S2");
+        Flower = hardwareMap.get(CRServo.class, "F");
 
         frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
         backRight.setDirection(DcMotorSimple.Direction.FORWARD);
 
         Intake.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -43,6 +48,11 @@ public class Comp_TeleOp extends LinearOpMode {
         //+
         boolean intakeOn = false;
         boolean outtakeOn = false;
+        boolean intakeReverse = false;
+
+        boolean previousLeftBumper = false;
+        boolean previousRightBumper = false;
+        boolean previousDpadLeft = false;
 
         frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -62,17 +72,16 @@ public class Comp_TeleOp extends LinearOpMode {
         while (opModeIsActive()) {
             // Your robot code goes here!
 
-            double drive = -gamepad1.left_stick_y;
-            double strafe = gamepad1.left_stick_x;
+            double drive = gamepad1.left_stick_x;
+            double strafe = -gamepad1.left_stick_y;
             double turn = gamepad1.right_stick_x;
 
-            if (Math.abs(drive) < 0.05) drive = 0;
-            if (Math.abs(strafe) < 0.05) strafe = 0;
-            if (Math.abs(turn) < 0.05) turn = 0;
+            telemetry.addData("RAW Y", gamepad1.left_stick_y);
+            telemetry.addData("CALCULATED DRIVE", drive);
 
             double frontLeftPower = drive + strafe + turn;
-            double backLeftPower = drive - strafe + turn;
-            double frontRightPower = drive - strafe - turn;
+            double backLeftPower = drive - strafe - turn;
+            double frontRightPower = drive - strafe + turn;
             double backRightPower = drive + strafe - turn;
 
             double max = Math.max(1.0,
@@ -92,53 +101,51 @@ public class Comp_TeleOp extends LinearOpMode {
             backLeft.setPower(backLeftPower);
             backRight.setPower(backRightPower);
 
-            if (gamepad2.right_bumper) {
-                intakeOn = true;
+            // INTAKE FORWARD
+            if (gamepad2.left_bumper && !previousLeftBumper) {
+                intakeOn = !intakeOn;
+                intakeReverse = false;
             }
 
-            if (gamepad2.left_bumper) {
+            // INTAKE REVERSE
+            if (gamepad2.dpad_left && !previousDpadLeft) {
+                intakeReverse = !intakeReverse;
                 intakeOn = false;
             }
 
+            // INTAKE MOTOR POWER
             if (intakeOn) {
                 Intake.setPower(0.75);
+            } else if (intakeReverse) {
+                Intake.setPower(-0.75);
             } else {
                 Intake.setPower(0.0);
             }
 
-            if (gamepad2.right_trigger > 0.1) {
-                outtakeOn = true;
+            // OUTTAKE
+            if (gamepad2.right_bumper && !previousRightBumper) {
+                outtakeOn = !outtakeOn;
             }
 
-            if (gamepad2.left_trigger > 0.1) {
-                outtakeOn = false;
-            }
-
+            // OUTTAKE MOTOR POWER
             if (outtakeOn) {
                 Outtake.setPower(-0.53);
             } else {
                 Outtake.setPower(0.0);
             }
 
-            if (gamepad2.dpad_up) {
-                Bob.setPower(1.0);
-            } else if (gamepad2.dpad_down) {
-                Bob.setPower(0.0);
-            }
+            // UPDATE PREVIOUS BUTTON STATES
+            previousLeftBumper = gamepad2.left_bumper;
+            previousRightBumper = gamepad2.right_bumper;
+            previousDpadLeft = gamepad2.dpad_left;
 
-            if (gamepad2.a) {
-                Tim.setPower(1.0);
-            } else if (gamepad2.b) {
-                Tim.setPower(0.0);
-            }
-
-            if (gamepad2.x) {
-                Transfer.setPower(1.0);
-            } else if (gamepad2.y) {
-                Transfer.setPower(0.0);
-            }
 
             //Telemetry -
+            telemetry.addData("Left Stick Y", gamepad1.left_stick_y);
+            telemetry.addData("Drive", drive);
+            telemetry.addData("Strafe", strafe);
+            telemetry.addData("Turn", turn);
+
             telemetry.addData("FL Power", frontLeftPower);
             telemetry.addData("FR Power", frontRightPower);
             telemetry.addData("BL Power", backLeftPower);
@@ -168,6 +175,3 @@ public class Comp_TeleOp extends LinearOpMode {
     }
 
 }
-
-
-
