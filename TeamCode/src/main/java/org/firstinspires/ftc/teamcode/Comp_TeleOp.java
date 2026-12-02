@@ -139,7 +139,6 @@ public class Comp_TeleOp extends LinearOpMode {
             previousRightBumper = gamepad2.right_bumper;
             previousRightTrigger = gamepad2.right_trigger > 0.5;
 
-
             //Telemetry -
             telemetry.addData("Left Stick Y", gamepad1.left_stick_y);
             telemetry.addData("Drive", drive);
