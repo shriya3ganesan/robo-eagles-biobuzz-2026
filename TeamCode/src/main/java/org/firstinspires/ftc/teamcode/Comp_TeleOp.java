@@ -52,7 +52,7 @@ public class Comp_TeleOp extends LinearOpMode {
 
         boolean previousLeftBumper = false;
         boolean previousRightBumper = false;
-        boolean previousDpadLeft = false;
+        boolean previousRightTrigger = false;
 
         frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -102,13 +102,13 @@ public class Comp_TeleOp extends LinearOpMode {
             backRight.setPower(backRightPower);
 
             // INTAKE FORWARD
-            if (gamepad2.left_bumper && !previousLeftBumper) {
+            if (gamepad2.right_bumper && !previousRightBumper) {
                 intakeOn = !intakeOn;
                 intakeReverse = false;
             }
 
             // INTAKE REVERSE
-            if (gamepad2.dpad_left && !previousDpadLeft) {
+            if (gamepad2.left_bumper && !previousLeftBumper) {
                 intakeReverse = !intakeReverse;
                 intakeOn = false;
             }
@@ -123,7 +123,7 @@ public class Comp_TeleOp extends LinearOpMode {
             }
 
             // OUTTAKE
-            if (gamepad2.right_bumper && !previousRightBumper) {
+            if (gamepad2.right_trigger > 0.1 && !previousRightTrigger) {
                 outtakeOn = !outtakeOn;
             }
 
@@ -137,7 +137,7 @@ public class Comp_TeleOp extends LinearOpMode {
             // UPDATE PREVIOUS BUTTON STATES
             previousLeftBumper = gamepad2.left_bumper;
             previousRightBumper = gamepad2.right_bumper;
-            previousDpadLeft = gamepad2.dpad_left;
+            previousRightTrigger = gamepad2.right_trigger > 0.5;
 
 
             //Telemetry -
