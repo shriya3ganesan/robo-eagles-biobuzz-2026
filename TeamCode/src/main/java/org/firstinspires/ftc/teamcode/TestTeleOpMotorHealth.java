@@ -8,62 +8,115 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
-@TeleOp(name = "Motor Health Benchmark")
+@TeleOp(name = "Motor & Servo Health Benchmark")
 public class TestTeleOpMotorHealth extends LinearOpMode {
-
-    DcMotor frontLeft;
-    DcMotor frontRight;
-    DcMotor backLeft;
-    DcMotor backRight;
-    DcMotor Intake;
-    DcMotor Outtake;
-    CRServo Transfer;
-    CRServo Bob;
-    CRServo Tim;
 
     @Override
     public void runOpMode() {
-        // Change "testMotor" to match your Robot Configuration name
-        DcMotorEx motor = hardwareMap.get(DcMotorEx.class, "testMotor");
+        // 1. Map all 6 motors
+        DcMotorEx fl = hardwareMap.get(DcMotorEx.class, "frontLeft");
+        DcMotorEx fr = hardwareMap.get(DcMotorEx.class, "frontRight");
+        DcMotorEx bl = hardwareMap.get(DcMotorEx.class, "backLeft");
+        DcMotorEx br = hardwareMap.get(DcMotorEx.class, "backRight");
+        DcMotorEx intake = hardwareMap.get(DcMotorEx.class, "Intake");
+        DcMotorEx outtake = hardwareMap.get(DcMotorEx.class, "Outtake");
+
+        // 2. Map all 3 CRServos
+        CRServo transfer = hardwareMap.get(CRServo.class, "Transfer");
+        CRServo bob = hardwareMap.get(CRServo.class, "Bob");
+        CRServo tim = hardwareMap.get(CRServo.class, "Tim");
+
+        DcMotorEx[] driveMotors = {fl, fr, bl, br};
+        DcMotorEx[] mechMotors = {intake, outtake};
+        DcMotorEx[] allMotors = {fl, fr, bl, br, intake, outtake};
+        String[] motorNames = {"FL", "FR", "BL", "BR", "Intake", "Outtake"};
+
+        CRServo[] servos = {transfer, bob, tim};
+
         VoltageSensor battery = hardwareMap.voltageSensor.iterator().next();
 
-        motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        double[] maxVelocity = new double[allMotors.length];
+        double[] peakCurrent = new double[allMotors.length];
 
-        double maxVelocity = 0;
-        double peakCurrent = 0;
+        for (DcMotorEx m : allMotors) {
+            m.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            m.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        }
+
+        boolean prevB = false;
 
         waitForStart();
 
         while (opModeIsActive()) {
+            double drivePower = 0.0;
+            double mechPower = 0.0;
+            double servoPower = 0.0;
+
+            // Global test: [A] All Forward, [X] All Reverse
             if (gamepad1.a) {
-                motor.setPower(1.0);
+                drivePower = 1.0;
+                mechPower = 1.0;
+                servoPower = 1.0;
+            } else if (gamepad1.x) {
+                drivePower = -1.0;
+                mechPower = -1.0;
+                servoPower = -1.0;
             } else {
-                motor.setPower(0.0);
+                // Isolated Drivetrain: [RB] Forward, [RT] Reverse
+                if (gamepad1.right_bumper) {
+                    drivePower = 1.0;
+                } else if (gamepad1.right_trigger > 0.5) {
+                    drivePower = -1.0;
+                }
+
+                // Isolated Intake/Outtake: [LB] Forward, [LT] Reverse
+                if (gamepad1.left_bumper) {
+                    mechPower = 1.0;
+                } else if (gamepad1.left_trigger > 0.5) {
+                    mechPower = -1.0;
+                }
+
+                // Isolated CRServos: [Y] Forward (or Reverse if holding D-Pad Down)
+                if (gamepad1.y) {
+                    servoPower = gamepad1.dpad_down ? -1.0 : 1.0;
+                }
             }
 
-            if (gamepad1.b) {
-                maxVelocity = 0;
-                peakCurrent = 0;
-                motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-                motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            // Apply powers
+            for (DcMotorEx m : driveMotors) m.setPower(drivePower);
+            for (DcMotorEx m : mechMotors) m.setPower(mechPower);
+            for (CRServo s : servos) s.setPower(servoPower);
+
+            // Reset stats once per [B] press
+            if (gamepad1.b && !prevB) {
+                for (int i = 0; i < allMotors.length; i++) {
+                    maxVelocity[i] = 0;
+                    peakCurrent[i] = 0;
+                    allMotors[i].setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+                    allMotors[i].setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                }
+            }
+            prevB = gamepad1.b;
+
+            // Telemetry Header
+            telemetry.addData("All", "[A] Fwd | [X] Rev | [B] Reset");
+            telemetry.addData("Subsystems", "[RB/RT] Drive | [LB/LT] Mech | [Y] Servos");
+            telemetry.addData("Battery / Servos", "%.2f V | Servo Power: %.1f", battery.getVoltage(), servoPower);
+            telemetry.addLine("----------------------------------------");
+
+            // Motor Telemetry
+            for (int i = 0; i < allMotors.length; i++) {
+                double vel = Math.abs(allMotors[i].getVelocity());
+                double amps = allMotors[i].getCurrent(CurrentUnit.AMPS);
+
+                if (vel > maxVelocity[i]) maxVelocity[i] = vel;
+                if (amps > peakCurrent[i]) peakCurrent[i] = amps;
+
+                telemetry.addData(motorNames[i], "Vel: %.0f (Max %.0f) | Cur: %.2fA (Max %.2fA) | Pos: %d",
+                        vel, maxVelocity[i], amps, peakCurrent[i], allMotors[i].getCurrentPosition());
             }
 
-            double currentVelocity = Math.abs(motor.getVelocity());
-            double currentAmps = motor.getCurrent(CurrentUnit.AMPS);
-
-            if (currentVelocity > maxVelocity) maxVelocity = currentVelocity;
-            if (currentAmps > peakCurrent) peakCurrent = currentAmps;
-
-            telemetry.addData("Controls", "Hold [A] to test | Press [B] to reset");
-            telemetry.addData("Battery Voltage", "%.2f V", battery.getVoltage());
-            telemetry.addData("Live Velocity", "%.1f ticks/sec", currentVelocity);
-            telemetry.addData("Peak Velocity", "%.1f ticks/sec", maxVelocity);
-            telemetry.addData("Live Current", "%.2f A", currentAmps);
-            telemetry.addData("Peak Current", "%.2f A", peakCurrent);
-            telemetry.addData("Encoder Position", motor.getCurrentPosition());
             telemetry.update();
         }
     }
 }
-
