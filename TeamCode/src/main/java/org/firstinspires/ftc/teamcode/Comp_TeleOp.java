@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -8,6 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 @TeleOp(name = "Comp_TeleOp")
 public class Comp_TeleOp extends LinearOpMode {
+
     DcMotor frontLeft;
     DcMotor frontRight;
     DcMotor backLeft;
@@ -17,7 +19,6 @@ public class Comp_TeleOp extends LinearOpMode {
     CRServo Transfer;
     CRServo Bob;
     CRServo Tim;
-
     CRServo Flower;
 
     @Override
@@ -43,16 +44,14 @@ public class Comp_TeleOp extends LinearOpMode {
         backRight.setDirection(DcMotorSimple.Direction.FORWARD);
 
         Intake.setDirection(DcMotorSimple.Direction.FORWARD);
-        //+
         Outtake.setDirection(DcMotorSimple.Direction.FORWARD);
-        //+
+
         boolean intakeOn = false;
         boolean outtakeOn = false;
         boolean intakeReverse = false;
 
-        boolean previousLeftBumper = false;
-        boolean previousRightBumper = false;
-        boolean previousRightTrigger = false;
+        // Adjustable outtake power
+        double outtakePower = -0.60;
 
         frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -70,7 +69,6 @@ public class Comp_TeleOp extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            // Your robot code goes here!
 
             double drive = gamepad1.left_stick_x;
             double strafe = -gamepad1.left_stick_y;
@@ -102,44 +100,74 @@ public class Comp_TeleOp extends LinearOpMode {
             backRight.setPower(backRightPower);
 
             // INTAKE FORWARD
-            if (gamepad2.right_bumper && !previousRightBumper) {
-                intakeOn = !intakeOn;
+            if (gamepad2.right_bumper) {
+                intakeOn = true;
                 intakeReverse = false;
             }
 
-            // INTAKE REVERSE
-            if (gamepad2.left_bumper && !previousLeftBumper) {
-                intakeReverse = !intakeReverse;
+            // INTAKE STOP
+            if (gamepad2.left_bumper) {
+                intakeReverse = false;
                 intakeOn = false;
+            }
+
+            // INTAKE REVERSE
+            if (gamepad2.dpadLeftWasPressed()) {
+                intakeOn = false;
+                intakeReverse = true;
             }
 
             // INTAKE MOTOR POWER
             if (intakeOn) {
                 Intake.setPower(0.75);
+                Bob.setPower(1);
+                Tim.setPower(-1);
             } else if (intakeReverse) {
                 Intake.setPower(-0.75);
+                Bob.setPower(1);
+                Tim.setPower(-1);
             } else {
-                Intake.setPower(0.0);
+                Intake.setPower(0);
+                Bob.setPower(0);
+                Tim.setPower(0);
             }
 
-            // OUTTAKE
-            if (gamepad2.right_trigger > 0.1 && !previousRightTrigger) {
-                outtakeOn = !outtakeOn;
+            // OUTTAKE SPEED ADJUSTMENT
+            if (gamepad2.dpadUpWasPressed()) {
+                outtakePower -= 0.02;
+            }
+
+            if (gamepad2.dpadDownWasPressed()) {
+                outtakePower += 0.02;
+            }
+
+            // Keep outtake power in range
+            outtakePower = Math.max(-1.0, Math.min(0.0, outtakePower));
+
+            // OUTTAKE ON/OFF
+            if (gamepad2.right_trigger > 0.1) {
+                outtakeOn = true;
+            }
+
+            if (gamepad2.left_trigger > 0.1) {
+                outtakeOn = false;
             }
 
             // OUTTAKE MOTOR POWER
             if (outtakeOn) {
-                Outtake.setPower(-0.53);
+                Outtake.setPower(outtakePower);
             } else {
                 Outtake.setPower(0.0);
             }
 
-            // UPDATE PREVIOUS BUTTON STATES
-            previousLeftBumper = gamepad2.left_bumper;
-            previousRightBumper = gamepad2.right_bumper;
-            previousRightTrigger = gamepad2.right_trigger > 0.5;
+            // TRANSFER
+            if (gamepad2.x) {
+                Transfer.setPower(-0.45);
+            } else {
+                Transfer.setPower(0.0);
+            }
 
-            //Telemetry -
+            // TELEMETRY
             telemetry.addData("Left Stick Y", gamepad1.left_stick_y);
             telemetry.addData("Drive", drive);
             telemetry.addData("Strafe", strafe);
@@ -152,12 +180,13 @@ public class Comp_TeleOp extends LinearOpMode {
 
             telemetry.addData("Intake On", intakeOn);
             telemetry.addData("Intake Power", Intake.getPower());
+            telemetry.addData("Outtake Power Setting", outtakePower);
             telemetry.addData("Outtake Power", Outtake.getPower());
             telemetry.addData("Transfer Power", Transfer.getPower());
             telemetry.addData("Bob Power", Bob.getPower());
             telemetry.addData("Tim Power", Tim.getPower());
-            telemetry.update();
 
+            telemetry.update();
         }
 
         // STOP ALL MOTORS AND SERVOS
@@ -171,5 +200,7 @@ public class Comp_TeleOp extends LinearOpMode {
         Bob.setPower(0.0);
         Tim.setPower(0.0);
     }
-
 }
+
+
+
