@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 @Autonomous(name = "LearningAutonomous", group = "Learning")
 public class LearningAutonomous extends LinearOpMode {
     private DcMotor backleftMotor;
-
     private DcMotor backRightMotor;
     private DcMotor frontLeftMotor;
     private DcMotor frontRightMotor;
