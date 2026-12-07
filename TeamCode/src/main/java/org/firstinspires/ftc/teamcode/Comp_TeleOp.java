@@ -153,6 +153,7 @@ public class Comp_TeleOp extends LinearOpMode {
             telemetry.update();
 
         }
+
         // STOP ALL MOTORS AND SERVOS
         frontLeft.setPower(0.0);
         frontRight.setPower(0.0);
@@ -167,3 +168,6 @@ public class Comp_TeleOp extends LinearOpMode {
     }
 
 }
+
+
+
