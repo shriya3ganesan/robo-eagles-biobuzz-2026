@@ -343,6 +343,34 @@ public class Auto4 extends LinearOpMode {
             telemetry.addLine("Status: Autonomous Path Complete");
             telemetry.update();
             stopDrive();
+
+            // TELEMETRY
+
+            // Drivetrain
+            telemetry.addData("FL Power", frontLeft.getPower());
+            telemetry.addData("FR Power", frontRight.getPower());
+            telemetry.addData("BL Power", backLeft.getPower());
+            telemetry.addData("BR Power", backRight.getPower());
+
+            // Encoder Positions
+            telemetry.addData("FL Encoder", frontLeft.getCurrentPosition());
+            telemetry.addData("FR Encoder", frontRight.getCurrentPosition());
+            telemetry.addData("BL Encoder", backLeft.getCurrentPosition());
+            telemetry.addData("BR Encoder", backRight.getCurrentPosition());
+
+            // Intake
+            telemetry.addData("Intake On", intake.getPower() != 0);
+            telemetry.addData("Intake Power", intake.getPower());
+
+            // Outtake
+            telemetry.addData("Outtake Power", outtake.getPower());
+
+            // Servos
+            telemetry.addData("Transfer Power", continuousServo.getPower());
+            telemetry.addData("Bob Power", servo1.getPower());
+            telemetry.addData("Tim Power", servo2.getPower());
+
+            telemetry.update();
         }
     }
 
@@ -356,6 +384,7 @@ public class Auto4 extends LinearOpMode {
     private void stopDrive() {
         setDrivePower(0.0, 0.0, 0.0, 0.0);
     }
+
 
     private void setDrivetrainMode(DcMotor.RunMode mode) {
         frontLeft.setMode(mode);
@@ -399,33 +428,6 @@ public class Auto4 extends LinearOpMode {
             stopDrive();
             setDrivetrainMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-            // TELEMETRY
-
-            // Drivetrain
-            telemetry.addData("FL Power", frontLeft.getPower());
-            telemetry.addData("FR Power", frontRight.getPower());
-            telemetry.addData("BL Power", backLeft.getPower());
-            telemetry.addData("BR Power", backRight.getPower());
-
-            // Encoder Positions
-            telemetry.addData("FL Encoder", frontLeft.getCurrentPosition());
-            telemetry.addData("FR Encoder", frontRight.getCurrentPosition());
-            telemetry.addData("BL Encoder", backLeft.getCurrentPosition());
-            telemetry.addData("BR Encoder", backRight.getCurrentPosition());
-
-            // Intake
-            telemetry.addData("Intake On", intake.getPower() != 0);
-            telemetry.addData("Intake Power", intake.getPower());
-
-            // Outtake
-            telemetry.addData("Outtake Power", outtake.getPower());
-
-            // Servos
-            telemetry.addData("Transfer Power", continuousServo.getPower());
-            telemetry.addData("Bob Power", servo1.getPower());
-            telemetry.addData("Tim Power", servo2.getPower());
-
-            telemetry.update();
         }
     }
 }
