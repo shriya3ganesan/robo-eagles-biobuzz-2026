@@ -396,6 +396,9 @@ public class Auto4 extends LinearOpMode {
                 telemetry.update();
             }
 
+            stopDrive();
+            setDrivetrainMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
             // TELEMETRY
 
             // Drivetrain
@@ -423,9 +426,6 @@ public class Auto4 extends LinearOpMode {
             telemetry.addData("Tim Power", servo2.getPower());
 
             telemetry.update();
-
-            stopDrive();
-            setDrivetrainMode(DcMotor.RunMode.RUN_USING_ENCODER);
         }
     }
 }
