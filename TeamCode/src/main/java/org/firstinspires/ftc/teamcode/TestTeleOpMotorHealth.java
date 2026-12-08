@@ -3,28 +3,36 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 @TeleOp(name = "Motor & Servo Health Benchmark")
 public class TestTeleOpMotorHealth extends LinearOpMode {
-
+    DcMotorEx fl;
+    DcMotorEx fr;
+    DcMotorEx bl;
+    DcMotorEx br;
+    DcMotorEx Intake;
+    DcMotorEx Outtake;
+    CRServo Transfer;
+    CRServo Bob;
+    CRServo Tim;
     @Override
     public void runOpMode() {
         // 1. Map all 6 motors
-        DcMotorEx fl = hardwareMap.get(DcMotorEx.class, "frontLeft");
-        DcMotorEx fr = hardwareMap.get(DcMotorEx.class, "frontRight");
-        DcMotorEx bl = hardwareMap.get(DcMotorEx.class, "backLeft");
-        DcMotorEx br = hardwareMap.get(DcMotorEx.class, "backRight");
-        DcMotorEx intake = hardwareMap.get(DcMotorEx.class, "Intake");
-        DcMotorEx outtake = hardwareMap.get(DcMotorEx.class, "Outtake");
+        DcMotorEx fl = hardwareMap.get(DcMotorEx.class, "FL");
+        DcMotorEx fr = hardwareMap.get(DcMotorEx.class, "FR");
+        DcMotorEx bl = hardwareMap.get(DcMotorEx.class, "BL");
+        DcMotorEx br = hardwareMap.get(DcMotorEx.class, "BR");
+        DcMotorEx intake = hardwareMap.get(DcMotorEx.class, "Int");
+        DcMotorEx outtake = hardwareMap.get(DcMotorEx.class, "Out");
 
         // 2. Map all 3 CRServos
-        CRServo transfer = hardwareMap.get(CRServo.class, "Transfer");
-        CRServo bob = hardwareMap.get(CRServo.class, "Bob");
-        CRServo tim = hardwareMap.get(CRServo.class, "Tim");
+        CRServo transfer = hardwareMap.get(CRServo.class, "Trn");
+        CRServo bob = hardwareMap.get(CRServo.class, "B");
+        CRServo tim = hardwareMap.get(CRServo.class, "T");
 
         DcMotorEx[] driveMotors = {fl, fr, bl, br};
         DcMotorEx[] mechMotors = {intake, outtake};
