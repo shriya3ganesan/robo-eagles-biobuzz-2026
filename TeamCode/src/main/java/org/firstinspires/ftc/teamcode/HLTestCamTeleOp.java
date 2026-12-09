@@ -25,7 +25,7 @@ public class HLTestCamTeleOp extends LinearOpMode {
     CRServo Bob;
     CRServo Tim;
 
-    // HuskyLens Camera (I2C)
+    //HuskyLens Camera (I2C)
     HuskyLens huskyLens;
 
     @Override
@@ -43,8 +43,8 @@ public class HLTestCamTeleOp extends LinearOpMode {
 
         // Motor directions (
         frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
-        backLeft.setDirection(DcMotorSimple.Direction.FORWARD);
-        frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+        frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
         backRight.setDirection(DcMotorSimple.Direction.FORWARD);
 
         Intake.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -66,7 +66,7 @@ public class HLTestCamTeleOp extends LinearOpMode {
         backLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         backRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        // Initialize HuskyLens on I2C
+        // HW map HuskyLens
         huskyLens = hardwareMap.get(HuskyLens.class, "huskylens");
 
         // Verify communication and set to AprilTag (Tag Recognition) mode
@@ -159,7 +159,7 @@ public class HLTestCamTeleOp extends LinearOpMode {
                 Transfer.setPower(0.0);
             }
 
-            // HuskyLens AprilTag Detection
+            // HuskyLens AprilTag detection
             HuskyLens.Block[] blocks = huskyLens.blocks();
             telemetry.addData("Detected Tags", blocks.length);
 
@@ -169,7 +169,7 @@ public class HLTestCamTeleOp extends LinearOpMode {
                 telemetry.addData("Size (W x H)", "%d x %d", block.width, block.height);
             }
 
-            // Drivetrain & Mechanism Telemetry
+            // wheel and mechanism telemetry
             telemetry.addData("Drive / Strafe / Turn", "%.2f / %.2f / %.2f", drive, strafe, turn);
             telemetry.addData("FL / FR / BL / BR", "%.2f / %.2f / %.2f / %.2f",
                     frontLeftPower, frontRightPower, backLeftPower, backRightPower);

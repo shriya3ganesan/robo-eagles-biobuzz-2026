@@ -34,6 +34,7 @@ public class TestTeleOpMotorHealth extends LinearOpMode {
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
         backRight.setDirection(DcMotorSimple.Direction.FORWARD);
+
         intake.setDirection(DcMotorSimple.Direction.FORWARD);
         outtake.setDirection(DcMotorSimple.Direction.FORWARD);
 
