@@ -126,9 +126,6 @@ public class HLTestCamTeleOp extends LinearOpMode {
             } else {
                 Intake.setPower(0.0);
             }
-
-
-
             if (gamepad2.right_trigger > 0.1) {
                 outtakeOn = true;
             } else if (gamepad2.left_trigger > 0.1) {
