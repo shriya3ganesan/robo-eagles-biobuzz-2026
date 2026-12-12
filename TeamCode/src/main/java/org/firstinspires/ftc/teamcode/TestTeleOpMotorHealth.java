@@ -6,16 +6,26 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 @TeleOp(name = "Motor & Servo Health Benchmark")
 public class TestTeleOpMotorHealth extends LinearOpMode {
+
     DcMotorEx frontLeft, frontRight, backLeft, backRight;
     DcMotorEx intake, outtake;
     CRServo transfer, bob, tim, flower;
 
     @Override
     public void runOpMode() {
+        // 1. Map all 6 motors
+        DcMotorEx fl = hardwareMap.get(DcMotorEx.class, "frontLeft");
+        DcMotorEx fr = hardwareMap.get(DcMotorEx.class, "frontRight");
+        DcMotorEx bl = hardwareMap.get(DcMotorEx.class, "backLeft");
+        DcMotorEx br = hardwareMap.get(DcMotorEx.class, "backRight");
+        DcMotorEx intake = hardwareMap.get(DcMotorEx.class, "Intake");
+        DcMotorEx outtake = hardwareMap.get(DcMotorEx.class, "Outtake");
         // 1. Map all 6 motors directly to class variables
         frontLeft = hardwareMap.get(DcMotorEx.class, "a");
         frontRight = hardwareMap.get(DcMotorEx.class, "b");
@@ -29,6 +39,10 @@ public class TestTeleOpMotorHealth extends LinearOpMode {
         tim = hardwareMap.get(CRServo.class, "S2");
         flower = hardwareMap.get(CRServo.class, "F");
 
+        // 2. Map all 3 CRServos
+        CRServo transfer = hardwareMap.get(CRServo.class, "Transfer");
+        CRServo bob = hardwareMap.get(CRServo.class, "Bob");
+        CRServo tim = hardwareMap.get(CRServo.class, "Tim");
         // set drietion
         frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
