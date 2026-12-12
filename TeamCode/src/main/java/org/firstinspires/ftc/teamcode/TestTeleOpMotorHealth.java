@@ -10,30 +10,21 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 @TeleOp(name = "Motor & Servo Health Benchmark")
 public class TestTeleOpMotorHealth extends LinearOpMode {
-    DcMotor fL;
-    DcMotor fR;
-    DcMotor bL;
-    DcMotor bR;
-    DcMotor Int;
-    DcMotor Out;
-    CRServo Trn;
-    CRServo B;
-    CRServo T   ;
 
     @Override
     public void runOpMode() {
         // 1. Map all 6 motors
-        DcMotorEx fl = hardwareMap.get(DcMotorEx.class, "fL");
-        DcMotorEx fr = hardwareMap.get(DcMotorEx.class, "fR");
-        DcMotorEx bl = hardwareMap.get(DcMotorEx.class, "bL");
-        DcMotorEx br = hardwareMap.get(DcMotorEx.class, "bR");
-        DcMotorEx intake = hardwareMap.get(DcMotorEx.class, "Int");
-        DcMotorEx outtake = hardwareMap.get(DcMotorEx.class, "Out");
+        DcMotorEx fl = hardwareMap.get(DcMotorEx.class, "frontLeft");
+        DcMotorEx fr = hardwareMap.get(DcMotorEx.class, "frontRight");
+        DcMotorEx bl = hardwareMap.get(DcMotorEx.class, "backLeft");
+        DcMotorEx br = hardwareMap.get(DcMotorEx.class, "backRight");
+        DcMotorEx intake = hardwareMap.get(DcMotorEx.class, "Intake");
+        DcMotorEx outtake = hardwareMap.get(DcMotorEx.class, "Outtake");
 
         // 2. Map all 3 CRServos
-        CRServo transfer = hardwareMap.get(CRServo.class, "Trn");
-        CRServo bob = hardwareMap.get(CRServo.class, "B");
-        CRServo tim = hardwareMap.get(CRServo.class, "T");
+        CRServo transfer = hardwareMap.get(CRServo.class, "Transfer");
+        CRServo bob = hardwareMap.get(CRServo.class, "Bob");
+        CRServo tim = hardwareMap.get(CRServo.class, "Tim");
 
         DcMotorEx[] driveMotors = {fl, fr, bl, br};
         DcMotorEx[] mechMotors = {intake, outtake};
