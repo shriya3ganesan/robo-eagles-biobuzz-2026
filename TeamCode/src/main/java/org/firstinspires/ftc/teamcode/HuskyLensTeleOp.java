@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.util.Range;
 @TeleOp(name = "Mecanum HuskyLens TeleOp")
 public class HuskyLensTeleOp extends LinearOpMode {
 
-    // Motors
+    //Motors
     DcMotor frontLeft;
     DcMotor frontRight;
     DcMotor backLeft;
@@ -21,15 +21,15 @@ public class HuskyLensTeleOp extends LinearOpMode {
     DcMotor Intake;
     DcMotor Outtake;
 
-    // Transfer and front servos
+    //transfer and servos
     CRServo Transfer;
     CRServo Bob;
     CRServo Tim;
 
-    //HuskyLens Camera (I2C)
+    //HuskyLens Camera I2C
     HuskyLens huskyLens;
 
-    // AprilTag alignment targets & gains
+    //AprilTag alignment targets
     static final double TARGET_X = 160.0;        // Center X of 320px HuskyLens view
     static final double TARGET_WIDTH = 90.0;     // Desired tag box width in px (distance)
     static final double X_TOLERANCE = 8.0;       // Deadband in px for X
@@ -52,7 +52,7 @@ public class HuskyLensTeleOp extends LinearOpMode {
         Bob = hardwareMap.get(CRServo.class, "B");
         Tim = hardwareMap.get(CRServo.class, "T");
 
-        // Motor directions (
+        //Motor directions
         frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -61,12 +61,11 @@ public class HuskyLensTeleOp extends LinearOpMode {
         Intake.setDirection(DcMotorSimple.Direction.FORWARD);
         Outtake.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        // set default
+        // Set defaults
         boolean intakeOn = false;
         boolean outtakeOn = false;
-        boolean intakeReverse = false;
 
-        // Brake behavior
+        //Brake
         frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -80,7 +79,7 @@ public class HuskyLensTeleOp extends LinearOpMode {
         // HW map HuskyLens
         huskyLens = hardwareMap.get(HuskyLens.class, "huskylens");
 
-        // Verify communication and set to AprilTag (Tag Recognition) mode
+        //Telepetry and set cam to AprilTag Tag Recognition mode
         if (!huskyLens.knock()) {
             telemetry.addLine("HuskyLens not communicating");
         } else {
@@ -96,16 +95,49 @@ public class HuskyLensTeleOp extends LinearOpMode {
 
         while (opModeIsActive()) {
 
-            // Drive Controls
-            double drive = -gamepad1.left_stick_y;
-            double strafe = -gamepad1.left_stick_x;
-            double turn = gamepad1.right_stick_x;
+            //Read HuskyLens once per loop
+            HuskyLens.Block[] blocks = huskyLens.blocks();
+            boolean hasTags = (blocks != null && blocks.length > 0);
 
-            double frontLeftPower = drive + strafe + turn;
-            double backLeftPower = drive - strafe + turn;
-            double frontRightPower = drive - strafe - turn;
-            double backRightPower = drive + strafe - turn;
+            //Drive and Auto-Align controls
+            double frontLeftPower;
+            double backLeftPower;
+            double frontRightPower;
+            double backRightPower;
 
+            if (gamepad2.y && hasTags) {
+                //Auto-align to the first detected AprilTag
+                HuskyLens.Block tag = blocks[0];
+                double errorX = tag.x - TARGET_X;
+                double errorWidth = TARGET_WIDTH - tag.width;
+
+                double alignStrafe = (Math.abs(errorX) > X_TOLERANCE)
+                        ? Range.clip(-errorX * KP_STRAFE, -MAX_ALIGN_POWER, MAX_ALIGN_POWER)
+                        : 0.0;
+                double alignDrive = (Math.abs(errorWidth) > WIDTH_TOLERANCE)
+                        ? Range.clip(errorWidth * KP_DRIVE, -MAX_ALIGN_POWER, MAX_ALIGN_POWER)
+                        : 0.0;
+                double alignTurn = (Math.abs(errorX) > X_TOLERANCE)
+                        ? Range.clip(errorX * KP_TURN, -0.25, 0.25)
+                        : 0.0;
+
+                frontLeftPower = alignDrive + alignStrafe + alignTurn;
+                backLeftPower = alignDrive - alignStrafe + alignTurn;
+                frontRightPower = alignDrive - alignStrafe - alignTurn;
+                backRightPower = alignDrive + alignStrafe - alignTurn;
+            } else {
+                //Normal Gamepad 1 Joystick Drive (runs when y isn't pressed or no tag is seen)
+                double drive = -gamepad1.left_stick_y;
+                double strafe = -gamepad1.left_stick_x;
+                double turn = gamepad1.right_stick_x;
+
+                frontLeftPower = drive + strafe + turn;
+                backLeftPower = drive - strafe + turn;
+                frontRightPower = drive - strafe - turn;
+                backRightPower = drive + strafe - turn;
+            }
+
+            // Normalize and apply motor powers (every loop)
             double max = Math.max(1.0,
                     Math.max(
                             Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower)),
@@ -113,42 +145,26 @@ public class HuskyLensTeleOp extends LinearOpMode {
                     )
             );
 
-            frontLeftPower /= max;
-            frontRightPower /= max;
-            backLeftPower /= max;
-            backRightPower /= max;
+            frontLeft.setPower(frontLeftPower / max);
+            backLeft.setPower(backLeftPower / max);
+            frontRight.setPower(frontRightPower / max);
+            backRight.setPower(backRightPower / max);
 
-            frontLeft.setPower(frontLeftPower);
-            backLeft.setPower(backLeftPower);
-            frontRight.setPower(frontRightPower);
-            backRight.setPower(backRightPower);
-
-            // Gamepad
+            //gamepad 2
             if (gamepad2.right_bumper) {
                 intakeOn = true;
             }
-
             if (gamepad2.left_bumper) {
                 intakeOn = false;
             }
-
-            if (intakeOn) {
-                Intake.setPower(0.75);
-            } else {
-                Intake.setPower(0.0);
-            }
+            Intake.setPower(intakeOn ? 0.75 : 0.0);
 
             if (gamepad2.right_trigger > 0.1) {
                 outtakeOn = true;
             } else if (gamepad2.left_trigger > 0.1) {
                 outtakeOn = false;
             }
-
-            if (outtakeOn) {
-                Outtake.setPower(-0.48);
-            } else {
-                Outtake.setPower(0.0);
-            }
+            Outtake.setPower(outtakeOn ? -0.48 : 0.0);
 
             if (gamepad2.dpad_up) {
                 Bob.setPower(1.0);
@@ -168,59 +184,20 @@ public class HuskyLensTeleOp extends LinearOpMode {
                 Transfer.setPower(0.0);
             }
 
-            if (gamepad2.y) {
-                HuskyLens.Block[] alignBlocks = huskyLens.blocks();
-                if (alignBlocks != null && alignBlocks.length > 0) {
-                    HuskyLens.Block tag = alignBlocks[0];
-                    double errorX = tag.x - TARGET_X;
-                    double errorWidth = TARGET_WIDTH - tag.width;
+            //telemetry
+            telemetry.addData("Mode", (gamepad2.y && hasTags) ? "AUTO-ALIGN" : "MANUAL");
+            telemetry.addData("Detected Tags", hasTags ? blocks.length : 0);
 
-                    double alignStrafe = (Math.abs(errorX) > X_TOLERANCE)
-                            ? Range.clip(-errorX * KP_STRAFE, -MAX_ALIGN_POWER, MAX_ALIGN_POWER)
-                            : 0.0;
-                    double alignDrive = (Math.abs(errorWidth) > WIDTH_TOLERANCE)
-                            ? Range.clip(errorWidth * KP_DRIVE, -MAX_ALIGN_POWER, MAX_ALIGN_POWER)
-                            : 0.0;
-                    double alignTurn = (Math.abs(errorX) > X_TOLERANCE)
-                            ? Range.clip(errorX * KP_TURN, -0.25, 0.25)
-                            : 0.0;
-
-                    double fl = alignDrive + alignStrafe + alignTurn;
-                    double bl = alignDrive - alignStrafe - alignTurn;
-                    double fr = alignDrive - alignStrafe + alignTurn;
-                    double br = alignDrive + alignStrafe - alignTurn;
-
-                    double alignMax = Math.max(1.0,
-                            Math.max(Math.max(Math.abs(fl), Math.abs(fr)),
-                                    Math.max(Math.abs(bl), Math.abs(br)))
-                    );
-
-                    frontLeft.setPower(fl / alignMax);
-                    backLeft.setPower(bl / alignMax);
-                    frontRight.setPower(fr / alignMax);
-                    backRight.setPower(br / alignMax);
-                } else {
-                    frontLeft.setPower(0.0);
-                    backLeft.setPower(0.0);
-                    frontRight.setPower(0.0);
-                    backRight.setPower(0.0);
+            if (hasTags) {
+                for (HuskyLens.Block block : blocks) {
+                    telemetry.addData("Tag ID", block.id);
+                    telemetry.addData("Position (X, Y)", "(%d, %d)", block.x, block.y);
+                    telemetry.addData("Size (W x H)", "%d x %d", block.width, block.height);
                 }
             }
 
-            // HuskyLens AprilTag detection
-            HuskyLens.Block[] blocks = huskyLens.blocks();
-            telemetry.addData("Detected Tags", blocks.length);
-
-            for (HuskyLens.Block block : blocks) {
-                telemetry.addData("Tag ID", block.id);
-                telemetry.addData("Position (X, Y)", "(%d, %d)", block.x, block.y);
-                telemetry.addData("Size (W x H)", "%d x %d", block.width, block.height);
-            }
-
-            // wheel and mechanism telemetry
-            telemetry.addData("Drive / Strafe / Turn", "%.2f / %.2f / %.2f", drive, strafe, turn);
             telemetry.addData("FL / FR / BL / BR", "%.2f / %.2f / %.2f / %.2f",
-                    frontLeftPower, frontRightPower, backLeftPower, backRightPower);
+                    frontLeft.getPower(), frontRight.getPower(), backLeft.getPower(), backRight.getPower());
             telemetry.addData("Intake Power", Intake.getPower());
             telemetry.addData("Outtake Power", Outtake.getPower());
             telemetry.addData("Transfer Power", Transfer.getPower());
