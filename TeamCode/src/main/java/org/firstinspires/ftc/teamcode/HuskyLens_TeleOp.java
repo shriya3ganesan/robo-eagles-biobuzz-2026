@@ -129,7 +129,7 @@ public class HuskyLens_TeleOp extends LinearOpMode {
             double backRightPower;
 
 
-            if (gamepad2.y && hasTags) {
+            if (gamepad1.y && hasTags) {
                 //Auto-align to the first detected AprilTag
                 HuskyLens.Block tag = blocks[0];
                 double errorX = tag.x - TARGET_X;
